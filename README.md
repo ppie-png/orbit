@@ -21,7 +21,7 @@ News apps show you a feed. Orbit shows you the **world**.
 Top stories sit right on the countries where they happen, so you see at a glance where things are moving.
 Click a country and you read what its own newspapers are saying, not just what reaches your local headlines.
 
-<img src="docs/globus.jpg" alt="Orbit globe with headlines on the countries">
+<img src="docs/paris.jpg" alt="Go local. Anywhere. – Paris on the Orbit map">
 
 ## What you can do
 
