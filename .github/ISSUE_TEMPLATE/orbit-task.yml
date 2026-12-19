@@ -1,0 +1,36 @@
+name: Orbit task
+description: Assign one owner, define the affected files and specify a test.
+body:
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Task owner
+      options:
+        - Codex
+        - Claude A
+        - Claude B
+        - Gemini
+        - Maintainer
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Expected result
+      description: What should the user be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Allowed paths and dependencies
+      description: List editable files, excluded areas and any prerequisite issues or PRs.
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Acceptance criteria
+      description: Describe a reproducible test and the expected outcome. Omit personal data and keys.
+    validations:
+      required: true
