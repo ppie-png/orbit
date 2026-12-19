@@ -4,6 +4,10 @@ Closes #<issue-number>
 
 <!-- State the owner, user-visible result, paths touched and dependencies. -->
 
+## Cross-review
+
+<!-- Name the paired reviewer and record the commit reviewed and findings. -->
+
 ## Verification
 
 <!-- Include commands, results, skipped checks and reasons. Redact personal data. -->

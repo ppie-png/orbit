@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
 
-AGENTS = ("codex", "claude", "antigravity")
+AGENTS = ("codex", "claude-a", "claude-b", "gemini")
 
 
 def check_task(branch, body):

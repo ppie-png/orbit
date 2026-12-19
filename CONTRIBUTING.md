@@ -1,55 +1,50 @@
-# Coordinating work on Orbit
+# Orbit · four parallel pull requests
 
-Use the [task form](.github/ISSUE_TEMPLATE/orbit-task.yml) to agree on a goal, file boundaries and a test. Give each writing agent the issue link in its own tool. A role in the form does not start an agent or grant access.
+Choose one issue per independent change. For each issue specify the allowed files, the user-visible result, a reproducible test and a reviewer. Settle shared interfaces and shared files before parallel edits. Use only a repository authorized for the work. Keep private application code and user profiles out of the public distribution repository.
 
 ```mermaid
 flowchart TD
-    A["Maintainer sets the goal"] --> B["Codex defines tasks and shared interfaces"]
-    B --> C["Claude Code · logic PR"]
-    B --> D["Antigravity · interface PR"]
-    C --> E["GitHub checks on each PR"]
-    D --> E
-    E --> F["Grok reviews each diff and test evidence"]
-    F --> G{"Checks green and findings resolved?"}
-    G -->|No| H["Author updates the same branch"]
-    H --> E
-    G -->|Yes| I["Maintainer reviews and merges one PR at a time"]
+    A["Agree on scope and one base commit"] --> B["Claude A · story grouping"]
+    A --> C["Claude B · AI behavior"]
+    A --> D["Codex · updates"]
+    A --> E["Gemini · interface"]
+    B --> F["Four separate PRs with checks and cross-review"]
+    C --> F
+    D --> F
+    E --> F
+    F --> G["Test all four together in a temporary worktree"]
+    G --> H{"Checks pass and findings resolved?"}
+    H -->|No| I["Author fixes the original branch"]
+    I --> F
+    H -->|Yes| J["Maintainer merges one PR and retests the rest"]
 ```
 
-## From issue to merge
+## Set up the four sessions
 
-1. **Plan.** Codex splits the goal into independently testable issues. Agree on shared types and settings first. Land any shared file change separately before parallel work starts. A small task can use just one lane.
-2. **Implement.** Start each issue in a separate checkout or worktree from current `main`. Use a lowercase slug with hyphens. Record the branch in the issue. If a change needs a file owned by another task, agree on a new scope before editing it.
-3. **Verify.** Open a pull request with a separate line such as `Closes #12`. Include the actual commands, results, untested paths and any redacted UI evidence. Ask Grok to review the latest diff read-only. Where Grok is unavailable, the maintainer performs the same review. Never treat missing evidence as a pass.
-4. **Decide.** The author fixes blocking findings on the original branch. Rerun checks and review the new diff. Only the maintainer merges after checking scope, test evidence and resolved findings. Update remaining branches from main and retest before each subsequent merge. If a regression slips through, revert the affected PR and reopen its issue.
+The application examples below belong in the repository containing the source. Use real issue numbers from that repository. Use a short lowercase slug with hyphens. Both Claude sessions need independent working directories and prompts.
 
-| Role | Example branch or input | Output |
-| --- | --- | --- |
-| Codex | `codex/1-team-workflow` | Task boundaries, integration checks and shared changes |
-| Claude Code | `claude/12-provider-choice` | Logic, validation and unit tests |
-| Google Antigravity | `antigravity/13-setup-screen` | Setup UI, keyboard navigation and UI tests |
-| Grok Bot | Latest PR diff and test results | Findings with file, impact and reproduction steps, or an explicit clean review with limits |
+| Session | Example branch | Example task | Reviewed by |
+| --- | --- | --- | --- |
+| Claude A | `claude-a/11-stories` | Distinguish duplicate stories from new developments | Codex |
+| Claude B | `claude-b/12-ai` | Exercise AI choices with fake services | Gemini |
+| Codex | `codex/13-updates` | Test update detection offline | Claude A |
+| Gemini | `gemini/14-ui` | Test keyboard navigation during setup | Claude B |
 
-The issue numbers for the setup screen are illustrative. Start the tools manually with the issue or PR link unless a trusted integration has been configured separately. Keep the reviewer read-only. Do not put credentials in prompts, issues, logs or commits.
+1. Check the target repository and start from the same clean, current main commit. Create one worktree per issue, for example `git worktree add -b claude-a/11-stories ../orbit-claude-a main`. Repeat with the correct branch and unique folder for each session. Open each folder separately in the matching tool. An issue or branch name alone does not start a session.
+2. Keep changes inside the listed paths. If ownership overlaps, agree on a handoff first. Do not copy secrets, .env files, user data or local build output into Git. Review staged paths before committing.
+3. Open one PR per task against main. Include a standalone line like `Closes #11`, actual test results, skipped checks and reasons. A paired review is read-only. Report findings with file, impact and reproduction steps. The author fixes the same branch and requests a fresh review. Sessions sharing a GitHub identity do not count as independent GitHub approvals.
+4. Have Codex combine the exact reviewed commits locally in a separate disposable worktree and run the complete suite. Do not push this combined branch. If a conflict occurs, fix it on the responsible task branch, review and retest. Never force-push or merge directly from an agent session.
+5. The maintainer merges one green PR at a time, updates the remaining branches from main and repeats checks on changed commits. Verify the integrated result before release. Human approval is a convention unless repository rules enforce it.
 
-## Pilot · first-run setup
+## Automated checks
 
-Use this example in the repository containing the Windows application source. Keep private code and user settings out of the public distribution repository.
+The read-only Orbit workflow checks README images and runs unit tests. For the four prefixes above it also checks the branch format and matching issue number in the PR body. Reviewers verify the issue exists and matches the scope. Other contributors still receive the documentation checks.
 
-- **Codex** specifies how to represent local AI, Gemini and AI off, including what happens when the user goes back. Agree on the interface before assigning the two tasks.
-- **Claude Code** tests the choice logic with fake providers. With AI off, the app must not call a provider. Missing credentials must not be logged or sent.
-- **Antigravity** uses a stub for that interface and tests keyboard selection, back and next. Verify that a user can finish setup without an API key when AI is off.
-- **Grok** checks the two diffs against the agreed interface, flags coverage gaps and requests a combined Windows test. The maintainer verifies the integrated flow on a clean test profile before release.
-
-## What runs automatically
-
-The Orbit pull request workflow checks local README images, runs its own tests and checks the branch format and matching issue reference for the three agent prefixes. Other branch names still get the documentation checks. A reference is checked for syntax and number only. Verify the actual issue and owner manually.
-
-Run locally from the repository root with Python 3.10 or later.
+From the root with Python 3.10 or later, run these commands.
 
 ```sh
 python -m unittest discover -s .github/checks
 python .github/checks/orbit.py
 ```
 
-These checks do not build the Windows application. The human merge rule is a project convention until the maintainer configures GitHub rules. After the first successful run, the maintainer can require pull requests and the **Orbit checks** status on main. Require an independent approval only if another eligible reviewer is available.
+These checks do not build the Windows application, launch any assistant or publish a release.

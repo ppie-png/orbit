@@ -7,11 +7,11 @@ from orbit import check_images, check_task
 
 class OrbitChecks(unittest.TestCase):
     def test_agent_branches(self):
-        for agent in ("codex", "claude", "antigravity"):
+        for agent in ("codex", "claude-a", "claude-b", "gemini"):
             check_task(agent + "/12-setup-ui", "Summary\r\nCloses #12\r\n")
 
     def test_malformed_branches(self):
-        for name in ("claude/work", "antigravity/0-foo", "codex/2-", "Codex/2-test"):
+        for name in ("claude-a/work", "claude-b/0-foo", "gemini/4-UI", "codex/2-", "Codex/2-test"):
             with self.assertRaises(ValueError):
                 check_task(name, "Closes #2")
 
@@ -19,6 +19,11 @@ class OrbitChecks(unittest.TestCase):
         for body in (None, "Closes #10", "Example Closes #1"):
             with self.assertRaises(ValueError):
                 check_task("codex/1-team-workflow", body)
+
+    def test_all_sessions_require_a_reference(self):
+        for prefix in ("claude-a", "claude-b", "codex", "gemini"):
+            with self.assertRaises(ValueError):
+                check_task(prefix + "/15-test", "Closes #14")
 
     def test_regular_contributor(self):
         check_task("docs/quick-start", None)

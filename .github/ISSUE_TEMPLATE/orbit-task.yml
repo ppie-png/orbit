@@ -7,9 +7,9 @@ body:
       label: Task owner
       options:
         - Codex
-        - Claude Code
-        - Google Antigravity
-        - Grok Bot (read-only review)
+        - Claude A
+        - Claude B
+        - Gemini
         - Maintainer
     validations:
       required: true
